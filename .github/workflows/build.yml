@@ -7,6 +7,9 @@ on:
         description: 'Print Minecraft source signatures'
         default: 'false'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -83,3 +86,15 @@ jobs:
         with:
           name: spotify-jukebox-jar
           path: build/libs/*.jar
+      - name: Publish jar and test screenshots
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          mkdir -p /tmp/out && cp "$JAR" /tmp/out/ && cp build/run/clientGameTest/screenshots/*.png /tmp/out/ 2>/dev/null || true
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest "$JAR" --title "Spotify Jukebox (Minecraft 1.21.11)" --notes "Build automático do commit ${GITHUB_SHA::7}. Baixe o arquivo .jar e coloque na pasta mods."
+          cd /tmp/out && git init -q && git checkout -qb builds && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" builds

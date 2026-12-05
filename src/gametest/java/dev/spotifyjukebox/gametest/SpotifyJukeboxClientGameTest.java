@@ -18,7 +18,7 @@ public class SpotifyJukeboxClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         try (TestSingleplayerContext sp = context.worldBuilder().create()) {
-            sp.getClientLevel().waitForChunksRender();
+            sp.getClientWorld().waitForChunksRender();
 
             // 1. command records the link on the held disc
             sp.getServer().runCommand("give @p spotify_jukebox:spotify_disc");

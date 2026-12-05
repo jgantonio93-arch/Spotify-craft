@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -28,6 +28,18 @@ jobs:
           echo "VERS=-Ploader_version=$LOADER -Pfabric_version=$API" >> $GITHUB_ENV
       - name: Build and test
         run: gradle build $VERS --stacktrace
+      - name: In-game test (real Minecraft client)
+        run: xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest $VERS --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gametest-output
+          path: |
+            build/run/clientGameTest/screenshots/
+            build/run/clientGameTest/logs/latest.log
+            run/**/screenshots/
+            run/**/logs/latest.log
+          if-no-files-found: ignore
       - name: Discover signatures
         if: ${{ always() && (github.event.inputs.discover == 'true' || contains(github.event.head_commit.message, '[discover]')) }}
         run: |

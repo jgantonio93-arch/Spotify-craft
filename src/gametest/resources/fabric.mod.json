@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "spotify_jukebox_gametest",
+  "version": "1.0.0",
+  "name": "Spotify Jukebox tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["dev.spotifyjukebox.gametest.SpotifyJukeboxClientGameTest"]
+  },
+  "depends": { "spotify_jukebox": "*" }
+}

@@ -42,6 +42,7 @@ public final class PlaybackController {
     private volatile Integer savedVolume;
     private volatile boolean playing;
     private volatile boolean startedOnce;
+    private volatile BlockPos lastSpotifyJukeboxEvent;
     private int lastSentVolume = -1;
     private long lastSentAt;
 
@@ -52,6 +53,9 @@ public final class PlaybackController {
     public boolean isPlaying() { return playing; }
 
     public boolean jukeboxActive() { return activePos != null; }
+
+    /** Last jukebox that started a Spotify disc (diagnostics and tests). */
+    public BlockPos lastSpotifyJukeboxEvent() { return lastSpotifyJukeboxEvent; }
 
     public boolean shouldMuteVanillaMusic() {
         return playing && ClientConfig.get().mode == ClientConfig.Mode.GLOBAL;
@@ -66,7 +70,10 @@ public final class PlaybackController {
         if (type == LEVEL_EVENT_JUKEBOX_PLAY) {
             boolean ours = mc.level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).get(data)
                     .map(h -> h.is(ModItems.SPOTIFY_SONG)).orElse(false);
-            if (ours) startJukebox(pos.immutable(), mc.level.dimension());
+            if (ours) {
+                lastSpotifyJukeboxEvent = pos.immutable();
+                startJukebox(pos.immutable(), mc.level.dimension());
+            }
         } else if (type == LEVEL_EVENT_JUKEBOX_STOP) {
             if (pos.equals(activePos)) stopJukebox();
         }
@@ -159,7 +166,7 @@ public final class PlaybackController {
     }
 
     /** Reads the link recorded on the disc in the jukebox (single player: straight from the integrated server). */
-    private static CompletableFuture<String> readDiscUri(BlockPos pos, ResourceKey<Level> dim) {
+    public static CompletableFuture<String> readDiscUri(BlockPos pos, ResourceKey<Level> dim) {
         IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null) return CompletableFuture.completedFuture("");
         return CompletableFuture.supplyAsync(() -> {

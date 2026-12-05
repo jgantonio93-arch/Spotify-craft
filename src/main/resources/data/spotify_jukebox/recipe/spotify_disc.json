@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:emerald", "minecraft:note_block"],
+  "result": { "id": "spotify_jukebox:spotify_disc", "count": 1 }
+}

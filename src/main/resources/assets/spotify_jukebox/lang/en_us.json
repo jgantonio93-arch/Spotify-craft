@@ -1,0 +1,12 @@
+{
+  "item.spotify_jukebox.spotify_disc": "Spotify Disc",
+  "jukebox_song.spotify_jukebox.spotify": "Spotify",
+  "key.spotify_jukebox.open": "Open Spotify Jukebox",
+  "commands.spotify_jukebox.not_holding": "Hold a Spotify Disc in your main hand.",
+  "commands.spotify_jukebox.bad_link": "Invalid link. Use a Spotify track, album, playlist or artist link.",
+  "commands.spotify_jukebox.saved": "Disc recorded: %s",
+  "commands.spotify_jukebox.cleared": "Link cleared. The disc will play the playlist chosen in the mod screen.",
+  "tooltip.spotify_jukebox.empty": "No link: plays the chosen playlist (key J)",
+  "tooltip.spotify_jukebox.howto": "Record a link with /spotify disco <link>",
+  "key.category.spotify_jukebox.main": "Spotify Jukebox"
+}

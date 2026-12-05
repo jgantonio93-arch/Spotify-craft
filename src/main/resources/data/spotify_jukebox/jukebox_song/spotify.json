@@ -1,0 +1,6 @@
+{
+  "sound_event": { "sound_id": "spotify_jukebox:silence" },
+  "description": { "translate": "jukebox_song.spotify_jukebox.spotify" },
+  "length_in_seconds": 1000000.0,
+  "comparator_output": 15
+}

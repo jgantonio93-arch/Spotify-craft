@@ -54,7 +54,9 @@ jobs:
           f net/minecraft/world/level/block/JukeboxBlock.java 'HAS_RECORD'
           f net/minecraft/commands/CommandSourceStack.java 'sendSuccess|sendFailure|getPlayerOrException'
           find . -name 'Identifier.java' -path '*resources*' | head; find . -name 'ResourceLocation.java' | head
-          find . -path '*fabric*' -name '*ItemGroupEvents*' | head
+          grep -rn 'public static .*getPlatform\|public void openUri' --include=Util.java . | head
+          f net/minecraft/network/chat/ClickEvent.java 'record OpenUrl|class '
+          f net/minecraft/client/gui/screens/Screen.java 'rebuildWidgets|clearWidgets'
       - uses: actions/upload-artifact@v4
         if: success()
         with:

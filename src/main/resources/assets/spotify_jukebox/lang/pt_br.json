@@ -1,0 +1,12 @@
+{
+  "item.spotify_jukebox.spotify_disc": "Disco do Spotify",
+  "jukebox_song.spotify_jukebox.spotify": "Spotify",
+  "key.spotify_jukebox.open": "Abrir Spotify Jukebox",
+  "commands.spotify_jukebox.not_holding": "Segure um Disco do Spotify na mão principal.",
+  "commands.spotify_jukebox.bad_link": "Link inválido. Use um link do Spotify de música, álbum, playlist ou artista.",
+  "commands.spotify_jukebox.saved": "Disco gravado: %s",
+  "commands.spotify_jukebox.cleared": "Link apagado. O disco vai tocar a playlist escolhida na tela do mod.",
+  "tooltip.spotify_jukebox.empty": "Sem link: toca a playlist escolhida (tecla J)",
+  "tooltip.spotify_jukebox.howto": "Grave um link com /spotify disco <link>",
+  "key.category.spotify_jukebox.main": "Spotify Jukebox"
+}

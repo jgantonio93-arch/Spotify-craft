@@ -1,6 +1,7 @@
 package dev.spotifyjukebox.client;
 
 import dev.spotifyjukebox.ModItems;
+import dev.spotifyjukebox.client.hud.NowPlaying;
 import dev.spotifyjukebox.client.spotify.ClientConfig;
 import dev.spotifyjukebox.client.spotify.SpotifyApi;
 import dev.spotifyjukebox.core.VolumeCurve;
@@ -181,7 +182,7 @@ public final class PlaybackController {
 
     public void togglePlayPause() {
         if (playing) {
-            api.pause().thenRun(() -> playing = false).exceptionally(this::report);
+            api.pause().thenRun(() -> { playing = false; NowPlaying.get().refreshSoon(); }).exceptionally(this::report);
             return;
         }
         if (ClientConfig.get().mode == ClientConfig.Mode.JUKEBOX && activePos == null) {
@@ -205,9 +206,9 @@ public final class PlaybackController {
         api.play(uri).thenRun(this::markPlaying).exceptionally(this::report);
     }
 
-    public void next() { api.next().exceptionally(this::report); }
+    public void next() { api.next().thenRun(NowPlaying.get()::refreshSoon).exceptionally(this::report); }
 
-    public void previous() { api.previous().exceptionally(this::report); }
+    public void previous() { api.previous().thenRun(NowPlaying.get()::refreshSoon).exceptionally(this::report); }
 
     public void toggleMode() {
         ClientConfig cfg = ClientConfig.get();
@@ -226,6 +227,7 @@ public final class PlaybackController {
     // ---------------------------------------------------------------- helpers
 
     private void markPlaying() {
+        NowPlaying.get().refreshSoon();
         playing = true;
         startedOnce = true;
         if (ClientConfig.get().mode == ClientConfig.Mode.GLOBAL) stopVanillaMusic();

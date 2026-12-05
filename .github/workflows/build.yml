@@ -53,7 +53,7 @@ jobs:
             run/**/logs/latest.log
           if-no-files-found: ignore
       - name: Discover signatures
-        if: ${{ always() && (github.event.inputs.discover == 'true' || contains(github.event.head_commit.message, '[discover]')) }}
+        if: ${{ always() && (github.event.inputs.discover == 'true' || contains(github.event.head_commit.message, '[discover]') && false) }}
         run: |
           gradle genSources $VERS -q || true
           mkdir -p /tmp/mc

@@ -2,6 +2,9 @@ package dev.spotifyjukebox.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.spotifyjukebox.ModItems;
+import dev.spotifyjukebox.client.hud.NowPlaying;
+import dev.spotifyjukebox.client.hud.NowPlayingHud;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -26,7 +29,9 @@ public class SpotifyJukeboxClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.consumeClick()) client.setScreen(new SpotifyScreen(client.screen));
             controller.tick(client);
+            NowPlaying.get().tick(client);
         });
+        HudElementRegistry.addLast(ModItems.id("now_playing"), new NowPlayingHud());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> controller.onDisconnect());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> controller.onGameClosing());
 

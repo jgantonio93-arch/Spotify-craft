@@ -3,6 +3,9 @@ package dev.spotifyjukebox.gametest;
 import dev.spotifyjukebox.ModItems;
 import dev.spotifyjukebox.client.PlaybackController;
 import dev.spotifyjukebox.client.SpotifyScreen;
+import dev.spotifyjukebox.client.hud.NowPlaying;
+import dev.spotifyjukebox.client.spotify.SpotifyApi;
+import java.awt.image.BufferedImage;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -53,19 +56,48 @@ public class SpotifyJukeboxClientGameTest implements FabricClientGameTest {
             check(read.isDone(), "reading the disc should finish within 10 ticks");
             String inJukebox = read.getNow("");
             check(URI.equals(inJukebox), "jukebox disc should hold " + URI + " but holds '" + inJukebox + "'");
+            // look at the jukebox from 3 blocks away
+            sp.getServer().runCommand("tp @p " + (pos.getX() - 2.5) + " " + pos.getY() + " " + (pos.getZ() + 0.5)
+                    + " facing " + (pos.getX() + 0.5) + " " + (pos.getY() + 0.5) + " " + (pos.getZ() + 0.5));
+            context.waitTicks(20);
             context.takeScreenshot("spotify_jukebox_world");
 
-            // 5. control screen opens and renders
+            // 5. now-playing HUD with sample data (no Spotify account in CI)
+            SpotifyApi.Track track = new SpotifyApi.Track("demo", "Noite Roxa no Nether (Lo-fi Remix Estendido)",
+                    "Os Endermen, Creeper Lo-fi", 214_000, "");
+            SpotifyApi.PlayerState fake = new SpotifyApi.PlayerState(true, 80, true, track.name(), track, 83_000, System.currentTimeMillis());
+            BufferedImage cover = sampleCover();
+            context.runOnClient(client -> NowPlaying.get().showForTest(client, fake, cover));
+            context.waitTicks(30);
+            context.takeScreenshot("spotify_hud");
+            context.waitTicks(60);
+            context.takeScreenshot("spotify_hud_scrolling");
+
+            // 6. control screen opens and renders
             context.setScreen(() -> new SpotifyScreen(null));
             context.waitTicks(10);
             context.takeScreenshot("spotify_jukebox_screen");
             context.setScreen(() -> null);
 
-            // 6. removing the disc stops it
+            // 7. removing the disc stops it
             sp.getServer().runCommand("setblock " + at + " minecraft:air");
             context.waitTicks(10);
             check(!PlaybackController.get().jukeboxActive(), "jukebox should be inactive after removal");
         }
+    }
+
+    /** A purple abstract "album cover" drawn in code. */
+    private static BufferedImage sampleCover() {
+        BufferedImage img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < 64; y++) {
+            for (int x = 0; x < 64; x++) {
+                double d = Math.hypot(x - 40, y - 22) / 64.0;
+                int r = (int) (120 + 110 * (1 - d)) & 0xFF, gg = (int) (40 + 30 * (1 - d)), b = (int) (170 + 80 * (1 - d)) & 0xFF;
+                if (Math.hypot(x - 22, y - 42) < 11) { r = 250; gg = 200; b = 255; }
+                img.setRGB(x, y, (Math.min(255, r) << 16) | (Math.min(255, gg) << 8) | Math.min(255, b));
+            }
+        }
+        return img;
     }
 
     private static void check(boolean ok, String message) {

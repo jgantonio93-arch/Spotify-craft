@@ -33,7 +33,10 @@ public final class SpotifyApi {
     private static final String TOKEN_URL = "https://accounts.spotify.com/api/token";
     private static final SpotifyApi INSTANCE = new SpotifyApi();
 
-    public record PlayerState(boolean playing, int volume, boolean supportsVolume, String title) {}
+    public record PlayerState(boolean playing, int volume, boolean supportsVolume, String title,
+                              Track track, long progressMs, long fetchedAt) {}
+    /** What is playing: name, artists, length and a small album cover URL ("" when unknown). */
+    public record Track(String id, String name, String artists, long durationMs, String coverUrl) {}
     public record Playlist(String name, String uri) {}
 
     /** A failure with a message that can be shown to the player as is. */
@@ -194,7 +197,7 @@ public final class SpotifyApi {
 
     /** Current playback; completes with null when nothing is playing anywhere. */
     public CompletableFuture<PlayerState> state() {
-        return call("GET", "/me/player", null, false).thenApply(body -> {
+        return call("GET", "/me/player?additional_types=track,episode", null, false).thenApply(body -> {
             if (body == null || body.isBlank()) return null;
             JsonObject o = parseObject(body);
             boolean playing = o.has("is_playing") && o.get("is_playing").getAsBoolean();
@@ -205,18 +208,24 @@ public final class SpotifyApi {
                 if (d.has("volume_percent") && !d.get("volume_percent").isJsonNull()) volume = d.get("volume_percent").getAsInt();
                 if (d.has("supports_volume")) supports = d.get("supports_volume").getAsBoolean();
             }
-            String title = "";
+            Track track = null;
             if (o.has("item") && o.get("item").isJsonObject()) {
                 JsonObject item = o.getAsJsonObject("item");
-                title = item.has("name") ? item.get("name").getAsString() : "";
+                String name = str(item, "name");
+                StringJoiner sj = new StringJoiner(", ");
                 if (item.has("artists") && item.get("artists").isJsonArray()) {
-                    StringJoiner sj = new StringJoiner(", ");
                     for (JsonElement a : item.getAsJsonArray("artists"))
-                        if (a.isJsonObject() && a.getAsJsonObject().has("name")) sj.add(a.getAsJsonObject().get("name").getAsString());
-                    if (sj.length() > 0) title = title + " - " + sj;
+                        if (a.isJsonObject()) sj.add(str(a.getAsJsonObject(), "name"));
+                } else if (item.has("show") && item.get("show").isJsonObject()) {
+                    sj.add(str(item.getAsJsonObject("show"), "name")); // podcasts
                 }
+                long duration = item.has("duration_ms") ? item.get("duration_ms").getAsLong() : 0;
+                JsonObject images = item.has("album") && item.get("album").isJsonObject() ? item.getAsJsonObject("album") : item;
+                track = new Track(str(item, "id").isEmpty() ? str(item, "uri") : str(item, "id"), name, sj.toString(), duration, smallestCover(images));
             }
-            return new PlayerState(playing, volume, supports, title);
+            long progress = o.has("progress_ms") && !o.get("progress_ms").isJsonNull() ? o.get("progress_ms").getAsLong() : 0;
+            String title = track == null ? "" : track.name() + (track.artists().isEmpty() ? "" : " - " + track.artists());
+            return new PlayerState(playing, volume, supports, title, track, progress, System.currentTimeMillis());
         });
     }
 
@@ -300,6 +309,28 @@ public final class SpotifyApi {
             b.method(method, HttpRequest.BodyPublishers.ofString(body));
         }
         return http.sendAsync(b.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String str(JsonObject o, String key) {
+        return o.has(key) && o.get(key).isJsonPrimitive() ? o.get(key).getAsString() : "";
+    }
+
+    /** Spotify lists covers largest first (640, 300, 64 px); the 64 px one is enough for the HUD. */
+    private static String smallestCover(JsonObject holder) {
+        if (!holder.has("images") || !holder.get("images").isJsonArray()) return "";
+        String best = "";
+        for (JsonElement e : holder.getAsJsonArray("images"))
+            if (e.isJsonObject()) best = str(e.getAsJsonObject(), "url");
+        return best;
+    }
+
+    /** Downloads raw bytes (album covers). */
+    public CompletableFuture<byte[]> download(String url) {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(15)).GET().build();
+        return http.sendAsync(req, HttpResponse.BodyHandlers.ofByteArray()).thenApply(r -> {
+            if (r.statusCode() != 200) throw new SpotifyException("capa indisponível");
+            return r.body();
+        });
     }
 
     private static JsonObject parseObject(String s) {

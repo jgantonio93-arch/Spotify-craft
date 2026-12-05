@@ -72,7 +72,12 @@ public class SpotifyScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal(mode), b -> {
             controller.toggleMode();
             rebuildWidgets();
-        }).bounds(cx + 5, y, 150, 20).build());
+        }).bounds(cx + 5, y, 82, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(cfg.hudEnabled ? "HUD: Sim" : "HUD: Não"), b -> {
+            cfg.hudEnabled = !cfg.hudEnabled;
+            cfg.save();
+            rebuildWidgets();
+        }).bounds(cx + 91, y, 64, 20).build());
 
         y += 24;
         addRenderableWidget(Button.builder(Component.literal("<< Voltar"), b -> { controller.previous(); refreshSoon(); })

@@ -22,6 +22,7 @@ public final class ClientConfig {
     public Mode mode = Mode.JUKEBOX;
     public String selectedPlaylistUri = "";
     public String selectedPlaylistName = "";
+    public boolean hudEnabled = true;
 
     public static synchronized ClientConfig get() {
         if (instance == null) {

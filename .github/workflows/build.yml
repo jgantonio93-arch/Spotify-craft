@@ -60,27 +60,17 @@ jobs:
           for j in $(find ~/.gradle .gradle -name 'minecraft-*sources.jar' 2>/dev/null); do echo "JAR $j"; unzip -qo "$j" -d /tmp/mc; done
           cd /tmp/mc
           f() { echo "===== $1"; find . -path "*$1" | head -1 | xargs -r grep -nE "$2" | head -40; }
-          f net/minecraft/client/multiplayer/ClientLevel.java 'void levelEvent|class ClientLevel'
-          f net/minecraft/client/sounds/MusicManager.java 'public void|class '
-          f net/minecraft/world/item/JukeboxSongPlayer.java 'levelEvent|1010|1011'
-          f net/minecraft/world/level/block/entity/JukeboxBlockEntity.java 'public .*\(|class '
-          f net/minecraft/world/item/Item.java 'jukeboxPlayable|setId|public Properties stacksTo|rarity\('
-          f net/minecraft/world/item/component/CustomData.java 'public .*\('
-          f net/minecraft/nbt/CompoundTag.java 'getString|putString|getStringOr'
-          f net/minecraft/client/KeyMapping.java 'public KeyMapping\(|Category|MISC'
-          f net/minecraft/Util.java 'openUri|getPlatform'
-          f net/minecraft/client/gui/components/Button.java 'builder|bounds'
-          f net/minecraft/client/gui/components/EditBox.java 'public EditBox\(|getValue|setValue|setMaxLength'
-          f net/minecraft/client/gui/screens/Screen.java 'public void render|protected void init|addRenderableWidget|public void onClose'
-          f net/minecraft/client/gui/GuiGraphics.java 'drawCenteredString|public void drawString'
-          f net/minecraft/core/Registry.java 'byId|getKey|getResourceKey|Optional<Holder.Reference<T>> get\('
-          f net/minecraft/client/gui/components/ChatComponent.java 'public void addMessage'
-          f net/minecraft/world/level/block/JukeboxBlock.java 'HAS_RECORD'
-          f net/minecraft/commands/CommandSourceStack.java 'sendSuccess|sendFailure|getPlayerOrException'
-          find . -name 'Identifier.java' -path '*resources*' | head; find . -name 'ResourceLocation.java' | head
-          grep -rn 'public static .*getPlatform\|public void openUri' --include=Util.java . | head
-          f net/minecraft/network/chat/ClickEvent.java 'record OpenUrl|class '
-          f net/minecraft/client/gui/screens/Screen.java 'rebuildWidgets|clearWidgets'
+          f net/minecraft/client/renderer/texture/DynamicTexture.java 'public DynamicTexture\(|upload|class '
+          f net/minecraft/client/renderer/texture/TextureManager.java 'public void register|public void release|class '
+          f net/minecraft/client/gui/GuiGraphics.java 'public void blit\(|public void fill\(|enableScissor|disableScissor|public Matrix3x2fStack pose|fillGradient|public void drawString\(Font font, String'
+          find . -name RenderPipelines.java | head -2 | xargs -r grep -nE 'GUI_TEXTURED[ =]|public static final RenderPipeline GUI[ =]'
+          f com/mojang/blaze3d/platform/NativeImage.java 'public static NativeImage read\(|public void setPixel\(|public NativeImage\(int'
+          f net/minecraft/client/DeltaTracker.java 'float get'
+          f net/minecraft/client/Options.java 'hideGui'
+          f net/minecraft/client/gui/Gui.java 'getChat|hideGui'
+          f net/minecraft/util/ARGB.java 'public static int (color|multiplyAlpha|white)\('
+          grep -rn "class .*HudElement\|interface HudElement" ~/.gradle/caches 2>/dev/null | head -3 || true
+          for j in $(find ~/.gradle/caches .gradle -name 'fabric-rendering-v1*.jar' 2>/dev/null | head -3); do echo "J $j"; unzip -l $j | grep -i hud | head -20; done
       - uses: actions/upload-artifact@v4
         if: success()
         with:

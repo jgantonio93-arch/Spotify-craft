@@ -89,6 +89,11 @@ public class SpotifyScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Pular >>"), b -> { controller.next(); refreshSoon(); })
                 .bounds(cx + 85, y, 70, 20).build());
 
+        y += 24;
+        addRenderableWidget(Button.builder(Component.literal("Editar posição e tamanho do HUD"),
+                b -> this.minecraft.setScreen(new dev.spotifyjukebox.client.hud.HudEditScreen(this)))
+                .bounds(cx - 155, y, 310, 20).build());
+
         y += 38;
         int pages = Math.max(1, (playlists.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         page = Math.min(page, pages - 1);
@@ -122,7 +127,7 @@ public class SpotifyScreen extends Screen {
         String account = api.isLoggedIn() ? "Conectado ao Spotify" : "Não conectado";
         g.drawCenteredString(this.font, account + (nowPlaying.isEmpty() ? "" : "  |  " + shorten(nowPlaying, 45)), cx, 24, WHITE);
         g.drawString(this.font, "Client ID do seu app no Spotify for Developers:", cx - 155, 36, GRAY);
-        g.drawString(this.font, "Suas playlists:", cx - 155, 46 + 24 + 24 + 26, GRAY);
+        g.drawString(this.font, "Suas playlists:", cx - 155, 46 + 24 + 24 + 24 + 26, GRAY);
         if (!status.isEmpty()) g.drawCenteredString(this.font, status, cx, this.height - 14, GRAY);
     }
 

@@ -19,7 +19,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 public final class NowPlayingHud implements HudElement {
     static final int W = 176;
     static final int H = 50;
-    private static final int MARGIN = 6;
+    static final int MARGIN = 6;
     private static final int COVER = 38;
 
     // palette
@@ -29,19 +29,24 @@ public final class NowPlayingHud implements HudElement {
     private static final int ARTIST = 0xFFC4B5FD;
     private static final int TIME = 0xFF9A88C4;
     private static final int TRACK = 0x33FFFFFF;
-    private static final int ACCENT = 0xFFA855F7;
+    static final int ACCENT = 0xFFA855F7;
     private static final int GRAD_FROM = 0xFF7C3AED;
     private static final int GRAD_TO = 0xFFE879F9;
 
     private float shown;
     private long lastFrame = System.nanoTime();
 
+    public static final float MIN_SCALE = 0.5f;
+    public static final float MAX_SCALE = 2.0f;
+
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof HudEditScreen) return; // the editor draws its own preview
         NowPlaying np = NowPlaying.get();
         SpotifyApi.PlayerState s = np.state();
-        boolean want = ClientConfig.get().hudEnabled && !mc.options.hideGui && s != null && s.track() != null;
+        ClientConfig cfg = ClientConfig.get();
+        boolean want = cfg.hudEnabled && !mc.options.hideGui && s != null && s.track() != null;
 
         long nowNs = System.nanoTime();
         float dt = Math.min(0.1f, (nowNs - lastFrame) / 1_000_000_000f);
@@ -50,20 +55,57 @@ public final class NowPlayingHud implements HudElement {
         if (shown <= 0f || s == null || s.track() == null) return;
         float ease = 1f - (float) Math.pow(1f - shown, 3);
 
-        Font font = mc.font;
-        int x0 = g.guiWidth() - W - MARGIN + Math.round((1f - ease) * (W + MARGIN + 2));
-        int y0 = topOffset(mc);
-        int x1 = x0 + W, y1 = y0 + H;
+        float scale = clampScale(cfg.hudScale);
+        int[] pos = place(g.guiWidth(), g.guiHeight(), scale, cfg.hudX, cfg.hudY);
+        int x = pos[0], y = pos[1];
+        int cw = Math.round(W * scale);
+        // keep clear of the potion icons vanilla draws in the top-right corner
+        if (x + cw > g.guiWidth() - 150 && y < 53) y = Math.max(y, topOffset(mc));
+        // slide in from the nearest side
+        float slide = (1f - ease) * (cw + MARGIN + 2);
+        float dx = cfg.hudX >= 0.5f ? slide : -slide;
+
+        g.pose().pushMatrix();
+        g.pose().translate(x + dx, y);
+        g.pose().scale(scale, scale);
+        drawCard(g, mc.font, s, np.progressNow(), np.hasCover(), np.trackChangedAt(), ease);
+        g.pose().popMatrix();
+    }
+
+    public static float clampScale(float s) {
+        return Float.isNaN(s) ? 1f : Math.max(MIN_SCALE, Math.min(MAX_SCALE, s));
+    }
+
+    /** Top-left corner of the card for a position given as fractions (0..1) of the free space. */
+    public static int[] place(int screenW, int screenH, float scale, float fx, float fy) {
+        int cw = Math.round(W * scale), ch = Math.round(H * scale);
+        int freeW = Math.max(0, screenW - 2 * MARGIN - cw), freeH = Math.max(0, screenH - 2 * MARGIN - ch);
+        float cx = Math.max(0f, Math.min(1f, fx)), cy = Math.max(0f, Math.min(1f, fy));
+        return new int[] {MARGIN + Math.round(cx * freeW), MARGIN + Math.round(cy * freeH)};
+    }
+
+    /** Inverse of {@link #place}: fractions for a top-left corner. */
+    public static float[] fractions(int screenW, int screenH, float scale, int x, int y) {
+        int cw = Math.round(W * scale), ch = Math.round(H * scale);
+        int freeW = screenW - 2 * MARGIN - cw, freeH = screenH - 2 * MARGIN - ch;
+        float fx = freeW <= 0 ? 1f : (x - MARGIN) / (float) freeW;
+        float fy = freeH <= 0 ? 0f : (y - MARGIN) / (float) freeH;
+        return new float[] {Math.max(0f, Math.min(1f, fx)), Math.max(0f, Math.min(1f, fy))};
+    }
+
+    /** Draws the whole card with its top-left corner at (0, 0), unscaled. */
+    static void drawCard(GuiGraphics g, Font font, SpotifyApi.PlayerState s, long progress, boolean hasCover, long changedAt, float ease) {
+        int x0 = 0, y0 = 0, x1 = W, y1 = H;
         long now = System.currentTimeMillis();
 
         // glow when the song changes
-        long age = now - np.trackChangedAt();
+        long age = now - changedAt;
         if (age < 1500) glowRing(g, x0, y0, x1, y1, ARGB.multiplyAlpha(ACCENT, ease * 0.85f * (1f - age / 1500f)));
         roundedRect(g, x0, y0, x1, y1, ARGB.multiplyAlpha(BG, ease));
 
         // cover
         int cx = x0 + 6, cy = y0 + 6;
-        if (np.hasCover()) {
+        if (hasCover) {
             g.blit(RenderPipelines.GUI_TEXTURED, NowPlaying.COVER, cx, cy, 0f, 0f, COVER, COVER,
                     NowPlaying.COVER_PX, NowPlaying.COVER_PX, NowPlaying.COVER_PX, NowPlaying.COVER_PX);
         } else {
@@ -77,14 +119,13 @@ public final class NowPlayingHud implements HudElement {
 
         // title (marquee) + equalizer
         int titleW = right - 12 - tx;
-        marquee(g, font, t.name(), tx, y0 + 7, titleW, TITLE, ease, now - np.trackChangedAt());
+        marquee(g, font, t.name(), tx, y0 + 7, titleW, TITLE, ease, now - changedAt);
         equalizer(g, right - 8, y0 + 15, s.playing(), now, ease);
 
         // artist
         text(g, font, ellipsize(font, t.artists(), right - tx), tx, y0 + 18, ARTIST, ease);
 
         // time / duration
-        long progress = np.progressNow();
         String cur = time(progress);
         String dur = t.durationMs() > 0 ? time(t.durationMs()) : "--:--";
         text(g, font, cur, tx, y0 + 29, TIME, ease);

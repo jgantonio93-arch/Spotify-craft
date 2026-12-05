@@ -23,6 +23,10 @@ public final class ClientConfig {
     public String selectedPlaylistUri = "";
     public String selectedPlaylistName = "";
     public boolean hudEnabled = true;
+    /** HUD size (0.5 to 2.0) and position as fractions of the free screen space (1, 0 = top-right). */
+    public float hudScale = 1.0f;
+    public float hudX = 1.0f;
+    public float hudY = 0.0f;
 
     public static synchronized ClientConfig get() {
         if (instance == null) {

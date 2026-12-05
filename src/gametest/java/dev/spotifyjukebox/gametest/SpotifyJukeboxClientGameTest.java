@@ -3,7 +3,10 @@ package dev.spotifyjukebox.gametest;
 import dev.spotifyjukebox.ModItems;
 import dev.spotifyjukebox.client.PlaybackController;
 import dev.spotifyjukebox.client.SpotifyScreen;
+import dev.spotifyjukebox.client.hud.HudEditScreen;
 import dev.spotifyjukebox.client.hud.NowPlaying;
+import dev.spotifyjukebox.client.hud.NowPlayingHud;
+import dev.spotifyjukebox.client.spotify.ClientConfig;
 import dev.spotifyjukebox.client.spotify.SpotifyApi;
 import java.awt.image.BufferedImage;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -72,6 +75,29 @@ public class SpotifyJukeboxClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("spotify_hud");
             context.waitTicks(60);
             context.takeScreenshot("spotify_hud_scrolling");
+
+            // HUD editor, then a bigger HUD on the left side
+            context.setScreen(() -> new HudEditScreen(null));
+            context.waitTicks(10);
+            context.takeScreenshot("spotify_hud_editor");
+            context.setScreen(() -> null);
+            context.runOnClient(client -> {
+                ClientConfig cfg = ClientConfig.get();
+                cfg.hudScale = 1.5f;
+                cfg.hudX = 0f;
+                cfg.hudY = 0.3f;
+            });
+            context.waitTicks(20);
+            context.takeScreenshot("spotify_hud_big_left");
+            int[] p = NowPlayingHud.place(480, 270, 1.5f, 0f, 0.3f);
+            float[] back = NowPlayingHud.fractions(480, 270, 1.5f, p[0], p[1]);
+            check(Math.abs(back[0]) < 0.01f && Math.abs(back[1] - 0.3f) < 0.01f, "position must round-trip");
+            context.runOnClient(client -> {
+                ClientConfig cfg = ClientConfig.get();
+                cfg.hudScale = 1f;
+                cfg.hudX = 1f;
+                cfg.hudY = 0f;
+            });
 
             // 6. control screen opens and renders
             context.setScreen(() -> new SpotifyScreen(null));

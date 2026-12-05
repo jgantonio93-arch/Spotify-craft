@@ -3,18 +3,22 @@
   "id": "spotify_jukebox",
   "version": "${version}",
   "name": "Spotify Jukebox",
-  "description": "Toque seu Spotify na Jukebox (com volume pela distância) ou em qualquer lugar do jogo.",
-  "authors": ["jgantonio93-arch"],
+  "description": "Toque seu Spotify na Jukebox (com volume pela dist\u00e2ncia) ou em qualquer lugar do jogo.",
+  "authors": [
+    "jgantonio93-arch"
+  ],
   "license": "MIT",
   "icon": "assets/spotify_jukebox/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.spotifyjukebox.SpotifyJukebox"],
-    "client": ["dev.spotifyjukebox.client.SpotifyJukeboxClient"]
+    "main": [
+      "dev.spotifyjukebox.SpotifyJukebox"
+    ],
+    "client": [
+      "dev.spotifyjukebox.client.SpotifyJukeboxClient"
+    ]
   },
-  "mixins": [
-    { "config": "spotify_jukebox.client.mixins.json", "environment": "client" }
-  ],
+  "mixins": [],
   "depends": {
     "fabricloader": ">=0.17.0",
     "minecraft": "~1.21.11",

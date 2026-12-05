@@ -35,6 +35,7 @@ jobs:
         run: |
           for d in build/run/clientGameTest run; do mkdir -p $d; printf 'maxFps:10\nrenderDistance:2\nsimulationDistance:5\ngraphicsMode:0\nclouds:"false"\nparticles:2\nentityShadows:false\nmipmapLevels:0\nbiomeBlendRadius:0\nsoundDevice:""\nnarrator:0\nonboardAccessibility:false\ntutorialStep:none\n' > $d/options.txt; done
           nproc
+          set -o pipefail
           # GitHub's machines are sometimes too slow to finish creating the test world; retry only that case
           for attempt in 1 2 3; do
             if xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest $VERS --stacktrace 2>&1 | tee gametest.log; then exit 0; fi

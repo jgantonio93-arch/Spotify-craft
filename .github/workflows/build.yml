@@ -1,0 +1,62 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      discover:
+        description: 'Print Minecraft source signatures'
+        default: 'false'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Resolve latest Fabric versions for this Minecraft
+        run: |
+          MC=$(grep '^minecraft_version' gradle.properties | cut -d= -f2)
+          LOADER=$(curl -s "https://meta.fabricmc.net/v2/versions/loader/$MC" | jq -r '[.[] | select(.loader.stable)][0].loader.version')
+          API=$(curl -s "https://api.modrinth.com/v2/project/fabric-api/version?game_versions=%5B%22$MC%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].version_number')
+          echo "MC=$MC LOADER=$LOADER API=$API"
+          echo "VERS=-Ploader_version=$LOADER -Pfabric_version=$API" >> $GITHUB_ENV
+      - name: Build and test
+        run: gradle build $VERS --stacktrace
+      - name: Discover signatures
+        if: ${{ always() && (github.event.inputs.discover == 'true' || contains(github.event.head_commit.message, '[discover]')) }}
+        run: |
+          gradle genSources $VERS -q || true
+          mkdir -p /tmp/mc
+          for j in $(find ~/.gradle .gradle -name 'minecraft-*sources.jar' 2>/dev/null); do echo "JAR $j"; unzip -qo "$j" -d /tmp/mc; done
+          cd /tmp/mc
+          f() { echo "===== $1"; find . -path "*$1" | head -1 | xargs -r grep -nE "$2" | head -40; }
+          f net/minecraft/client/multiplayer/ClientLevel.java 'void levelEvent|class ClientLevel'
+          f net/minecraft/client/sounds/MusicManager.java 'public void|class '
+          f net/minecraft/world/item/JukeboxSongPlayer.java 'levelEvent|1010|1011'
+          f net/minecraft/world/level/block/entity/JukeboxBlockEntity.java 'public .*\(|class '
+          f net/minecraft/world/item/Item.java 'jukeboxPlayable|setId|public Properties stacksTo|rarity\('
+          f net/minecraft/world/item/component/CustomData.java 'public .*\('
+          f net/minecraft/nbt/CompoundTag.java 'getString|putString|getStringOr'
+          f net/minecraft/client/KeyMapping.java 'public KeyMapping\(|Category|MISC'
+          f net/minecraft/Util.java 'openUri|getPlatform'
+          f net/minecraft/client/gui/components/Button.java 'builder|bounds'
+          f net/minecraft/client/gui/components/EditBox.java 'public EditBox\(|getValue|setValue|setMaxLength'
+          f net/minecraft/client/gui/screens/Screen.java 'public void render|protected void init|addRenderableWidget|public void onClose'
+          f net/minecraft/client/gui/GuiGraphics.java 'drawCenteredString|public void drawString'
+          f net/minecraft/core/Registry.java 'byId|getKey|getResourceKey|Optional<Holder.Reference<T>> get\('
+          f net/minecraft/client/gui/components/ChatComponent.java 'public void addMessage'
+          f net/minecraft/world/level/block/JukeboxBlock.java 'HAS_RECORD'
+          f net/minecraft/commands/CommandSourceStack.java 'sendSuccess|sendFailure|getPlayerOrException'
+          find . -name 'Identifier.java' -path '*resources*' | head; find . -name 'ResourceLocation.java' | head
+          find . -path '*fabric*' -name '*ItemGroupEvents*' | head
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: spotify-jukebox-jar
+          path: build/libs/*.jar

@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CompletableFuture;
 
 public class SpotifyJukeboxClientGameTest implements FabricClientGameTest {
     private static final String LINK = "https://open.spotify.com/intl-pt/track/4uLU6hMCjMI75M1A2tKUQC?si=test";
@@ -48,12 +48,10 @@ public class SpotifyJukeboxClientGameTest implements FabricClientGameTest {
             check(pos.equals(seen), "client should see Spotify disc start at " + pos + " but saw " + seen);
 
             // 4. the client can read the link from the disc inside the jukebox
-            String inJukebox;
-            try {
-                inJukebox = PlaybackController.readDiscUri(pos, Level.OVERWORLD).get(5, TimeUnit.SECONDS);
-            } catch (Exception e) {
-                throw new AssertionError("reading disc failed", e);
-            }
+            CompletableFuture<String> read = context.computeOnClient(client -> PlaybackController.readDiscUri(pos, Level.OVERWORLD));
+            context.waitTicks(10);
+            check(read.isDone(), "reading the disc should finish within 10 ticks");
+            String inJukebox = read.getNow("");
             check(URI.equals(inJukebox), "jukebox disc should hold " + URI + " but holds '" + inJukebox + "'");
             context.takeScreenshot("spotify_jukebox_world");
 

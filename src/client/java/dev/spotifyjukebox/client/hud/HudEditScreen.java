@@ -75,7 +75,7 @@ public class HudEditScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(p[0], p[1]);
         g.pose().scale(scale, scale);
-        NowPlayingHud.drawCard(g, this.font, shown, live ? np.progressNow() : 72_000, live && np.hasCover(), 0, 1f);
+        NowPlayingHud.drawCard(g, this.font, ClientConfig.get().hudPalette, shown, live ? np.progressNow() : 72_000, live && np.hasCover(), 0, 1f);
         g.pose().popMatrix();
 
         // dashed selection frame

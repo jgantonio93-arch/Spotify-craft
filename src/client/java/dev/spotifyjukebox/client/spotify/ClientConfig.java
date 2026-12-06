@@ -27,6 +27,7 @@ public final class ClientConfig {
     public float hudScale = 1.0f;
     public float hudX = 1.0f;
     public float hudY = 0.0f;
+    public dev.spotifyjukebox.client.hud.HudPalette hudPalette = new dev.spotifyjukebox.client.hud.HudPalette();
 
     public static synchronized ClientConfig get() {
         if (instance == null) {
@@ -42,6 +43,7 @@ public final class ClientConfig {
             if (instance.mode == null) instance.mode = Mode.JUKEBOX;
             if (instance.clientId == null) instance.clientId = "";
             if (instance.refreshToken == null) instance.refreshToken = "";
+            if (instance.hudPalette == null) instance.hudPalette = new dev.spotifyjukebox.client.hud.HudPalette();
         }
         return instance;
     }

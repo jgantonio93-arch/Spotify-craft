@@ -90,9 +90,12 @@ public class SpotifyScreen extends Screen {
                 .bounds(cx + 85, y, 70, 20).build());
 
         y += 24;
-        addRenderableWidget(Button.builder(Component.literal("Editar posição e tamanho do HUD"),
+        addRenderableWidget(Button.builder(Component.literal("HUD: posição e tamanho"),
                 b -> this.minecraft.setScreen(new dev.spotifyjukebox.client.hud.HudEditScreen(this)))
-                .bounds(cx - 155, y, 310, 20).build());
+                .bounds(cx - 155, y, 153, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("HUD: cores"),
+                b -> this.minecraft.setScreen(new dev.spotifyjukebox.client.hud.HudColorsScreen(this)))
+                .bounds(cx + 2, y, 153, 20).build());
 
         y += 38;
         int pages = Math.max(1, (playlists.size() + PAGE_SIZE - 1) / PAGE_SIZE);

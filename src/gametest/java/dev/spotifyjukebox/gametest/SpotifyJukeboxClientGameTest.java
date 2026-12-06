@@ -3,7 +3,9 @@ package dev.spotifyjukebox.gametest;
 import dev.spotifyjukebox.ModItems;
 import dev.spotifyjukebox.client.PlaybackController;
 import dev.spotifyjukebox.client.SpotifyScreen;
+import dev.spotifyjukebox.client.hud.HudColorsScreen;
 import dev.spotifyjukebox.client.hud.HudEditScreen;
+import dev.spotifyjukebox.client.hud.HudPalette;
 import dev.spotifyjukebox.client.hud.NowPlaying;
 import dev.spotifyjukebox.client.hud.NowPlayingHud;
 import dev.spotifyjukebox.client.spotify.ClientConfig;
@@ -98,6 +100,25 @@ public class SpotifyJukeboxClientGameTest implements FabricClientGameTest {
                 cfg.hudX = 1f;
                 cfg.hudY = 0f;
             });
+
+            // colors: editor screen, then two themes in the world
+            context.setScreen(() -> new HudColorsScreen(null));
+            context.waitTicks(10);
+            context.takeScreenshot("spotify_hud_colors");
+            context.setScreen(() -> null);
+            context.runOnClient(client -> ClientConfig.get().hudPalette.setFrom(HudPalette.PRESETS.get("Azul").copy()));
+            context.waitTicks(5);
+            context.takeScreenshot("spotify_hud_theme_blue");
+            context.runOnClient(client -> {
+                HudPalette p2 = HudPalette.PRESETS.get("Rosa").copy();
+                p2.set(HudPalette.Slot.BG, 0x59240B1A); // 35% opaque background
+                ClientConfig.get().hudPalette.setFrom(p2);
+            });
+            context.waitTicks(5);
+            context.takeScreenshot("spotify_hud_theme_pink_transparent");
+            check(HudPalette.tryParse("#80FF0000") == 0x80FF0000 && HudPalette.tryParse("00FF00") == 0xFF00FF00
+                    && HudPalette.tryParse("zz") == null, "hex parsing");
+            context.runOnClient(client -> ClientConfig.get().hudPalette.setFrom(new HudPalette()));
 
             // 6. control screen opens and renders
             context.setScreen(() -> new SpotifyScreen(null));

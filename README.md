@@ -5,7 +5,7 @@ Toque o seu Spotify dentro do Minecraft:
 - **Modo Jukebox:** coloque um *Disco do Spotify* numa Jukebox. A música toca e vai ficando mais baixa conforme você se afasta (some a 64 blocos), igual aos discos do jogo. Tirou o disco ou quebrou a Jukebox, a música pausa.
 - **Modo Global:** a música toca no volume normal em qualquer lugar do mundo, e a música original do Minecraft fica mutada.
 
-- **HUD:** um card roxo no canto superior direito mostra a capa do álbum, o nome da música, o artista, o tempo e a duração. Liga e desliga no botão **HUD** da tela do J. Em **Editar posição e tamanho do HUD** você arrasta o card para qualquer lugar e muda o tamanho com a rodinha do mouse (50% a 200%).
+- **HUD:** um card roxo no canto superior direito mostra a capa do álbum, o nome da música, o artista, o tempo e a duração. Liga e desliga no botão **HUD** da tela do J. Em **Editar posição e tamanho do HUD** você arrasta o card para qualquer lugar e muda o tamanho com a rodinha do mouse (50% a 200%). Em **HUD: cores** você escolhe um tema pronto (Roxo, Azul, Verde, Rosa, Laranja, Escuro, Vidro) ou ajusta cada cor e a opacidade dela.
 
 > O som sai do **app do Spotify** (no PC ou no celular), não do jogo. O mod só controla o Spotify. Por isso ele precisa estar aberto, e a sua conta precisa ser **Premium** (regra do Spotify).
 

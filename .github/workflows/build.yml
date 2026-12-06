@@ -37,7 +37,7 @@ jobs:
           nproc
           set -o pipefail
           # GitHub's machines are sometimes too slow to finish creating the test world; retry only that case
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4 5 6; do
             if xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest $VERS --stacktrace 2>&1 | tee gametest.log; then exit 0; fi
             grep -q "Timeout loading world" gametest.log || exit 1
             echo "World took too long to load, retrying ($attempt)"

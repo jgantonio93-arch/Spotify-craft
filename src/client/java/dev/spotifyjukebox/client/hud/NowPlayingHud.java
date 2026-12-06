@@ -33,7 +33,7 @@ public final class NowPlayingHud implements HudElement {
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof HudEditScreen) return; // the editor draws its own preview
+        if (mc.screen instanceof HudEditScreen || mc.screen instanceof HudColorsScreen) return; // the editor draws its own preview
         NowPlaying np = NowPlaying.get();
         SpotifyApi.PlayerState s = np.state();
         ClientConfig cfg = ClientConfig.get();

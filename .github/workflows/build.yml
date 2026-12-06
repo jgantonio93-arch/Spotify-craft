@@ -32,6 +32,9 @@ jobs:
       - name: Build and test
         run: gradle build $VERS --stacktrace
       - name: In-game test (real Minecraft client)
+        env:
+          # no sound card on CI: give OpenAL a silent output so Minecraft doesn't keep retrying audio
+          ALSOFT_DRIVERS: "null"
         run: |
           for d in build/run/clientGameTest run; do mkdir -p $d; printf 'maxFps:10\nrenderDistance:2\nsimulationDistance:5\ngraphicsMode:0\nclouds:"false"\nparticles:2\nentityShadows:false\nmipmapLevels:0\nbiomeBlendRadius:0\nsoundDevice:""\nnarrator:0\nonboardAccessibility:false\ntutorialStep:none\n' > $d/options.txt; done
           nproc

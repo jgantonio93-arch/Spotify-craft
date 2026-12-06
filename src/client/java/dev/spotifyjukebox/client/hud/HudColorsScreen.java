@@ -43,15 +43,15 @@ public class HudColorsScreen extends Screen {
         int y = 62, total = 0, n = HudPalette.PRESETS.size();
         for (String name : HudPalette.PRESETS.keySet()) total += this.font.width(name) + 8;
         float gap = Math.max(1f, (310f - total) / (n - 1));
-        float x = left;
+        float px = left;
         for (Map.Entry<String, HudPalette> e : HudPalette.PRESETS.entrySet()) {
             HudPalette preset = e.getValue();
             int w = this.font.width(e.getKey()) + 8;
             addRenderableWidget(Button.builder(Component.literal(e.getKey()), b -> {
                 pal.setFrom(preset.copy());
                 syncFromColor();
-            }).bounds(Math.round(x), y, w, 20).build());
-            x += w + gap;
+            }).bounds(Math.round(px), y, w, 20).build());
+            px += w + gap;
         }
 
         // which color

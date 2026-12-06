@@ -128,6 +128,21 @@ public class SpotifyJukeboxClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("spotify_jukebox_screen");
             context.setScreen(() -> null);
 
+            // 8. browser login: setup page, invalid ID rejected, valid ID goes to Spotify
+            SpotifyApi.get().login(url -> { });
+            java.net.http.HttpClient http = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NEVER).build();
+            try {
+                var home = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:25588/")).build(), java.net.http.HttpResponse.BodyHandlers.ofString());
+                check(home.statusCode() == 200 && home.body().contains("Client ID"), "setup page should open");
+                var bad = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:25588/start?client_id=x")).build(), java.net.http.HttpResponse.BodyHandlers.ofString());
+                check(bad.statusCode() == 200 && bad.body().contains("class=err"), "short ID should be rejected");
+                var good = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:25588/start?client_id=0123456789abcdef0123456789abcdef")).build(), java.net.http.HttpResponse.BodyHandlers.ofString());
+                String loc = good.headers().firstValue("Location").orElse("");
+                check(good.statusCode() == 302 && loc.startsWith("https://accounts.spotify.com/authorize?") && loc.contains("code_challenge="), "valid ID should go to Spotify login: " + loc);
+            } catch (java.io.IOException | InterruptedException e) {
+                throw new AssertionError("login server not reachable", e);
+            }
+
             // 7. removing the disc stops it
             sp.getServer().runCommand("setblock " + at + " minecraft:air");
             context.waitTicks(10);

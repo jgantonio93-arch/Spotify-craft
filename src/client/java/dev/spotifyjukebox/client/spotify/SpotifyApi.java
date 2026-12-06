@@ -67,6 +67,8 @@ public final class SpotifyApi {
         if (t instanceof SpotifyException) return t.getMessage();
         if (t instanceof java.net.ConnectException || t instanceof java.net.http.HttpTimeoutException)
             return "Sem conexão com o Spotify. Confira sua internet.";
+        if (t instanceof java.util.concurrent.TimeoutException)
+            return "O login demorou demais. Clique em Entrar no Spotify de novo.";
         if (t instanceof java.net.BindException)
             return "A porta " + AuthServer.PORT + " já está em uso. Feche o outro programa e tente de novo.";
         return "Erro inesperado: " + t.getClass().getSimpleName() + (t.getMessage() == null ? "" : " - " + t.getMessage());
@@ -74,34 +76,38 @@ public final class SpotifyApi {
 
     // ---------------------------------------------------------------- login
 
-    /** Starts the PKCE login. {@code openUrl} receives the URL to open in the browser. */
+    /**
+     * Starts the PKCE login in the browser. {@code openUrl} receives the local setup page, where the
+     * player pastes the Client ID and continues to Spotify's own login.
+     */
     public CompletableFuture<Void> login(Consumer<String> openUrl) {
-        ClientConfig cfg = ClientConfig.get();
-        if (cfg.clientId.isBlank())
-            return CompletableFuture.failedFuture(new SpotifyException("Cole primeiro o Client ID do seu app do Spotify (veja o README)."));
         String verifier = Pkce.verifier();
         String state = UUID.randomUUID().toString();
-        CompletableFuture<String> code;
+        CompletableFuture<AuthServer.Result> done;
         try {
-            code = AuthServer.awaitCode(state);
+            done = AuthServer.start(ClientConfig.get().clientId, state, clientId -> "https://accounts.spotify.com/authorize?" + form(Map.of(
+                    "client_id", clientId,
+                    "response_type", "code",
+                    "redirect_uri", AuthServer.REDIRECT_URI,
+                    "code_challenge_method", "S256",
+                    "code_challenge", Pkce.challenge(verifier),
+                    "scope", SCOPES,
+                    "state", state)));
         } catch (Exception e) {
             return CompletableFuture.failedFuture(e);
         }
-        String url = "https://accounts.spotify.com/authorize?" + form(Map.of(
-                "client_id", cfg.clientId.trim(),
-                "response_type", "code",
-                "redirect_uri", AuthServer.REDIRECT_URI,
-                "code_challenge_method", "S256",
-                "code_challenge", Pkce.challenge(verifier),
-                "scope", SCOPES,
-                "state", state));
-        openUrl.accept(url);
-        return code.thenCompose(c -> tokenRequest(Map.of(
-                "grant_type", "authorization_code",
-                "code", c,
-                "redirect_uri", AuthServer.REDIRECT_URI,
-                "client_id", cfg.clientId.trim(),
-                "code_verifier", verifier))).thenAccept(t -> { });
+        openUrl.accept(AuthServer.HOME_URL);
+        return done.thenCompose(r -> {
+            ClientConfig cfg = ClientConfig.get();
+            cfg.clientId = r.clientId();
+            cfg.save();
+            return tokenRequest(Map.of(
+                    "grant_type", "authorization_code",
+                    "code", r.code(),
+                    "redirect_uri", AuthServer.REDIRECT_URI,
+                    "client_id", r.clientId(),
+                    "code_verifier", verifier));
+        }).thenAccept(t -> { });
     }
 
     public void logout() {

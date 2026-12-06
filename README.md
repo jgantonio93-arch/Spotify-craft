@@ -16,21 +16,16 @@ Toque o seu Spotify dentro do Minecraft:
 
 ## Configurar o Spotify (uma vez só, ~2 minutos)
 
-Desde 2026 o Spotify exige que cada pessoa use o próprio "app de desenvolvedor". É grátis:
+Desde 2026 o Spotify exige que cada pessoa use o próprio "app de desenvolvedor". É grátis, e o mod te guia:
 
-1. Entre em <https://developer.spotify.com/dashboard> com a sua conta do Spotify e clique em **Create app**.
-2. Preencha:
-   - **App name:** `Minecraft Jukebox` (qualquer nome)
-   - **App description:** `Mod de Minecraft` (qualquer texto)
-   - **Redirect URIs:** `http://127.0.0.1:25588/callback` (copie exatamente e clique em **Add**)
-   - Marque **Web API** e aceite os termos. Clique em **Save**.
-3. Abra o app criado, vá em **Settings** e copie o **Client ID**.
-4. No jogo, aperte **J**, cole o Client ID e clique em **Salvar ID**.
-5. Clique em **Entrar no Spotify**. O navegador abre; faça login e aceite. Quando aparecer "Pronto!", volte pro jogo.
+1. No jogo, aperte **J** e clique em **Entrar no Spotify**.
+2. O navegador abre uma página com o passo a passo: criar o app no painel do Spotify, colar o endereço `http://127.0.0.1:25588/callback` em **Redirect URIs** (tem botão de copiar) e marcar **Web API**.
+3. Cole o **Client ID** do app na página e clique em **Continuar para o Spotify**.
+4. Faça login no Spotify e aceite. Quando aparecer "Pronto!", volte pro jogo.
 
-Pronto, o login fica salvo.
+O login e o Client ID ficam salvos. Nas próximas vezes o ID já vem preenchido.
 
-**Amigos usando o mesmo Client ID:** no painel do app, em **User Management**, adicione o nome e o e-mail da conta Spotify de cada um (até 5 pessoas). Ou cada um cria o próprio app.
+**Amigos usando o mesmo app:** no painel do Spotify, em **User Management**, adicione o nome e o e-mail da conta Spotify de cada um (até 5 pessoas). Eles colam o mesmo Client ID na página.
 
 ## Usar
 

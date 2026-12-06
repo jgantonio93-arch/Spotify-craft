@@ -104,6 +104,8 @@ public class SpotifyJukeboxClientGameTest implements FabricClientGameTest {
             // colors: editor screen, then two themes in the world
             context.setScreen(() -> new HudColorsScreen(null));
             context.waitTicks(10);
+            check(HudColorsScreen.hsv(0f, 1f, 1f) == 0xFFFF0000 && HudColorsScreen.hsv(1f / 3f, 1f, 1f) == 0xFF00FF00
+                    && HudColorsScreen.hsv(0.5f, 0f, 0.5f) == 0xFF808080, "hsv conversion");
             context.takeScreenshot("spotify_hud_colors");
             context.setScreen(() -> null);
             context.runOnClient(client -> ClientConfig.get().hudPalette.setFrom(HudPalette.PRESETS.get("Azul").copy()));
